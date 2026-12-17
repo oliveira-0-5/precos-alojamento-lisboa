@@ -4,7 +4,7 @@ Modelo que estima o **preço por noite** de um alojamento no concelho de Lisboa 
 
 > Estimativa baseada em preços anunciados no Inside Airbnb. Não é aconselhamento comercial.
 
-**Estado:** em desenvolvimento (etapa 1 de 8 concluída: estrutura do projeto).
+**Estado:** em desenvolvimento (etapa 2 de 8 concluída: limpeza e análise exploratória).
 
 ## Dados
 
@@ -18,8 +18,40 @@ data/raw/AAAA-MM-DD/neighbourhoods.geojson
 ```
 
 - **Âmbito:** só o concelho de Lisboa. O ficheiro original pode incluir outros concelhos, onde a distância ao centro não tem o mesmo significado.
-- **Preço:** é o preço anunciado, não o preço efetivamente pago.
 - **Dados pessoais:** nomes, fotografias, textos de apresentação e perfis dos anfitriões são removidos na ingestão.
+
+### O que é o "preço"
+
+É o **preço anunciado, não o preço efetivamente pago**. Neste snapshot (recolhido entre 19 e 22 de setembro de 2026), cada preço é uma **cotação para uma estadia concreta**, com datas e número de noites próprios de cada anúncio.
+
+- **Impostos:** só 11 % das cotações os discriminam. São retirados, para os preços serem comparáveis.
+- **Hóspedes:** o imposto corresponde quase sempre à taxa turística de uma pessoa (4 € por noite). Tudo indica que a cotação é para 1 hóspede, sem suplementos por hóspede extra.
+- **Taxa de limpeza:** quase nunca vem discriminada, por isso não é possível saber se está incluída.
+
+### Limpeza
+
+| Filtro | Anúncios | Porquê |
+|---|---|---|
+| Ficheiro original | 25 020 | |
+| Concelho de Lisboa | 17 153 | Âmbito do projeto |
+| Cotação de preço completa | 15 036 | Sem preço não há alvo |
+| Encontrado nesta recolha | 14 699 | Os restantes foram copiados de uma recolha anterior |
+| Cotação até 27 noites | 14 025 | A partir de 28 noites o preço é mensal |
+| Review nos últimos 12 meses | 11 716 | Exclui anúncios inativos ou sem procura comprovada |
+| Até 1 000 € por hóspede | 11 708 | 8 anúncios do mesmo anfitrião, com preços de bloqueio |
+
+### Leakage
+
+| Coluna | Problema |
+|---|---|
+| `estimated_revenue_l365d` | É o preço × ocupação estimada (confirmado em 100 % dos casos) |
+| Valores de `price_quote_*`, descontos e impostos | São o próprio preço ou partes dele |
+| `estimated_occupancy_l365d`, `availability_*` | Resultam da procura, que depende do preço |
+| `review_scores_value` | Avalia a relação qualidade/preço |
+
+A análise completa está em [01_eda.ipynb](notebooks/01_eda.ipynb).
+
+![Preço por freguesia](reports/figures/03_preco_freguesia.png)
 
 ## Como correr
 
@@ -27,6 +59,7 @@ Requer o [uv](https://docs.astral.sh/uv/), que instala a versão certa do Python
 
 ```bash
 uv sync
+uv run python -m lisbon_pricing.prepare   # limpa os dados
 uv run pytest
 uv run streamlit run app.py
 ```
