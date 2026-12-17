@@ -67,6 +67,11 @@ NUMERIC = [
 ]
 CATEGORICAL = ["freguesia", "room_type", "property_group"]
 
+# Built but left out of the final model: removing them does not increase the error (see
+# reports/selecao_features.csv). Coordinates already tell the model where the listing is.
+NOT_USEFUL = ["freguesia", "host_listings", "host_years", "is_superhost"]
+MODEL_FEATURES = [name for name in NUMERIC + CATEGORICAL if name not in NOT_USEFUL]
+
 
 def distance_km(latitude: pd.Series, longitude: pd.Series, point: tuple[float, float]) -> pd.Series:
     """Great-circle (haversine) distance from each listing to a point."""

@@ -4,31 +4,22 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from lisbon_pricing.config import PROCESSED_DIR, REPORTS_DIR, SEED, list_snapshots
+from lisbon_pricing.config import REPORTS_DIR, SEED
+from lisbon_pricing.crossval import out_of_fold
+from lisbon_pricing.data import load_development
 from lisbon_pricing.features import build_features
 from lisbon_pricing.metrics import price_metrics
 from lisbon_pricing.models import make_lightgbm
 from lisbon_pricing.plotting import BLUE, MUTED, save, set_style
 from lisbon_pricing.splits import (
-    Split,
     host_folds,
     random_folds,
     spatial_folds,
-    split_test,
     to_metres,
 )
 
 LOCATION = ["freguesia", "latitude", "longitude", "distance_centre_km", "review_scores_location"]
 REPEATS = 5
-
-
-def out_of_fold(X: pd.DataFrame, y: pd.Series, folds: list[Split]) -> np.ndarray:
-    """Predict each listing with a model that did not see it."""
-    predicted = np.full(len(X), np.nan)
-    for train, test in folds:
-        model = make_lightgbm().fit(X.iloc[train], y.iloc[train])
-        predicted[test] = model.predict(X.iloc[test])
-    return predicted
 
 
 def compare(listings: pd.DataFrame, X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
@@ -50,7 +41,7 @@ def compare(listings: pd.DataFrame, X: pd.DataFrame, y: pd.Series) -> pd.DataFra
         scores = []
         for _ in range(REPEATS):
             equal = [(rng.choice(train, size, replace=False), test) for train, test in folds]
-            scores.append(price_metrics(y, out_of_fold(X, y, equal)))
+            scores.append(price_metrics(y, out_of_fold(make_lightgbm, X, y, equal)))
         mean, spread = pd.DataFrame(scores).mean(), pd.DataFrame(scores)["mae_eur"].std()
         rows.append({"esquema": name, **mean, "mae_dp": spread, "n_treino": size})
     return pd.DataFrame(rows).set_index("esquema")
@@ -64,7 +55,7 @@ def correlation_by_distance(
     Uses what is left after a model without location, so it does not just show that
     similar flats are near each other.
     """
-    residual = y - out_of_fold(X.drop(columns=LOCATION), y, host_folds(listings))
+    residual = y - out_of_fold(make_lightgbm, X.drop(columns=LOCATION), y, host_folds(listings))
     z = ((residual - residual.mean()) / residual.std()).to_numpy()
     first, second = np.random.default_rng(SEED).integers(0, len(z), (2, pairs))
     hosts, position = listings["host_group"].to_numpy(), to_metres(listings)
@@ -99,12 +90,8 @@ def plot(scores: pd.DataFrame, correlation: pd.Series) -> None:
 
 
 def main() -> None:
-    listings = pd.read_parquet(PROCESSED_DIR / f"listings_{list_snapshots()[-1].name}.parquet")
-    development, test = split_test(listings)
-    print(f"Development: {len(development)}  Test: {len(test)}  Total: {len(listings)}")
-
-    listings = listings.iloc[development].reset_index(drop=True)
-    X, y = build_features(listings), np.log(listings["price_night"])
+    listings, y = load_development()
+    X = build_features(listings)
     scores, correlation = compare(listings, X, y), correlation_by_distance(listings, X, y)
     scores.round(4).to_csv(REPORTS_DIR / "validacao.csv")
     plot(scores, correlation)
