@@ -163,6 +163,7 @@ def plot_shap(values: pd.DataFrame, X: pd.DataFrame) -> pd.Series:
         feature_names=[labels[feature] for feature in numeric],
     )
     plt.figure()
+    np.random.seed(SEED)  # shap spreads the dots at random
     shap.plots.beeswarm(explanation, max_display=13, show=False, plot_size=(9, 6))
     ax = plt.gca()
     ax.set_xlabel("Efeito no logaritmo do preço (0,1 ≈ +10 %)")

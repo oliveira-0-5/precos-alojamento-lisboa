@@ -1,30 +1,34 @@
 # Previsão de preços de alojamento local em Lisboa
 
-Modelo que estima o **preço por noite** de um alojamento no concelho de Lisboa a partir das suas características e localização. Dá um **intervalo de preço**, e não só um número, e uma **explicação** dos fatores que mais pesam.
+Modelo que estima o **preço por noite** de um alojamento no concelho de Lisboa a partir das suas características e localização. Dá um **intervalo de preço**, e não só um número, e **explica** os fatores que mais pesam.
 
 > Estimativa baseada em preços anunciados no Inside Airbnb. Não é aconselhamento comercial.
 
-**Estado:** em desenvolvimento (etapa 4 de 8 concluída: validação).
+![Calculadora](reports/figures/14_demo.png)
 
-## Dados
+## Em resumo
 
-Fonte: [Inside Airbnb](https://insideairbnb.com/get-the-data/), Lisboa, com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Resultado no teste:** metade das estimativas falha por menos de **15,7 %**. O erro médio é de **38 €** por noite, contra 43 € de uma regressão Ridge e 62 € da mediana por freguesia e tipo de quarto.
+- **A validação aleatória enganava.** Com o mesmo modelo, dava um erro 4 € mais baixo do que uma validação com zonas e anfitriões separados. Separar os anfitriões contou mais do que separar as zonas.
+- **O "preço" do Inside Airbnb não é uma tarifa base.** É uma cotação para datas concretas, e só 11 % discriminam os impostos. Foi preciso torná-los comparáveis.
+- **Os intervalos foram verificados.** Na validação, os quantis 10–90 cobriam só 73 % dos preços. Depois da calibração, cobrem 84 % no teste (objetivo: 80 %).
+- **Onde falha:** subestima os anúncios caros. Acima de 400 € por noite, o desvio mediano é de −34 %.
 
-Os dados não são versionados no Git. Descarrega-os para uma pasta com a data do snapshot:
+## 1. Problema
 
-```
-data/raw/AAAA-MM-DD/listings.csv.gz
-data/raw/AAAA-MM-DD/neighbourhoods.geojson
-```
+Quem anuncia um alojamento precisa de saber quanto pedem os anúncios parecidos. Uma média da freguesia não chega, porque mistura estúdios com casas para dez pessoas. E um número isolado dá uma falsa precisão: a decisão precisa também de saber **quão incerta** é a estimativa e **porquê** aquele valor.
 
-- **Âmbito:** só o concelho de Lisboa. O ficheiro original pode incluir outros concelhos, onde a distância ao centro não tem o mesmo significado.
-- **Dados pessoais:** nomes, fotografias, textos de apresentação e perfis dos anfitriões são removidos na ingestão.
+## 2. Dados
+
+Fonte: [Inside Airbnb](https://insideairbnb.com/get-the-data/), Lisboa, recolhidos entre 19 e 22 de setembro de 2026, com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os limites das freguesias vêm da mesma fonte.
+
+**Dados pessoais.** A ingestão só lê uma lista de colunas permitidas. Nomes, fotografias, textos de apresentação, perfis, título e descrição do anúncio e número de licença nunca entram no projeto. O identificador do anfitrião é trocado por um número baralhado, usado só para separar treino e teste. A demo contém apenas o modelo e estatísticas por freguesia.
 
 ### O que é o "preço"
 
-É o **preço anunciado, não o preço efetivamente pago**. Neste snapshot (recolhido entre 19 e 22 de setembro de 2026), cada preço é uma **cotação para uma estadia concreta**, com datas e número de noites próprios de cada anúncio.
+É o **preço anunciado, não o preço efetivamente pago**. Cada preço é uma cotação para uma estadia concreta, com datas e número de noites próprios de cada anúncio.
 
-- **Impostos:** só 11 % das cotações os discriminam. São retirados, para os preços serem comparáveis.
+- **Impostos:** são retirados quando aparecem discriminados.
 - **Hóspedes:** o imposto corresponde quase sempre à taxa turística de uma pessoa (4 € por noite). Tudo indica que a cotação é para 1 hóspede, sem suplementos por hóspede extra.
 - **Taxa de limpeza:** quase nunca vem discriminada, por isso não é possível saber se está incluída.
 
@@ -33,7 +37,7 @@ data/raw/AAAA-MM-DD/neighbourhoods.geojson
 | Filtro | Anúncios | Porquê |
 |---|---|---|
 | Ficheiro original | 25 020 | |
-| Concelho de Lisboa | 17 153 | Âmbito do projeto |
+| Concelho de Lisboa | 17 153 | Noutros concelhos, a distância ao centro não tem o mesmo significado |
 | Cotação de preço completa | 15 036 | Sem preço não há alvo |
 | Encontrado nesta recolha | 14 699 | Os restantes foram copiados de uma recolha anterior |
 | Cotação até 27 noites | 14 025 | A partir de 28 noites o preço é mensal |
@@ -49,31 +53,47 @@ data/raw/AAAA-MM-DD/neighbourhoods.geojson
 | `estimated_occupancy_l365d`, `availability_*` | Resultam da procura, que depende do preço |
 | `review_scores_value` | Avalia a relação qualidade/preço |
 
-A análise completa está em [01_eda.ipynb](notebooks/01_eda.ipynb).
-
 ![Preço por freguesia](reports/figures/03_preco_freguesia.png)
 
-## Features
+Análise completa em [01_eda.ipynb](notebooks/01_eda.ipynb).
+
+## 3. Abordagem
+
+```mermaid
+flowchart LR
+    A["Inside Airbnb<br/>25 020 anúncios"] --> B["Ingestão<br/>sem dados pessoais"]
+    B --> C["Limpeza<br/>11 708 anúncios"]
+    C --> D["Features<br/>alojamento, comodidades,<br/>localização, estadia"]
+    D --> E{"Divisão por células<br/>e anfitriões"}
+    E -->|"5 578"| F["Desenvolvimento<br/>validação espacial"]
+    E -->|"2 814"| G["Teste<br/>uma só avaliação"]
+    F --> H["LightGBM<br/>quantis 10, 50 e 90"]
+    H --> I["Calibração<br/>conformal"]
+    I --> G
+    I --> J["Demo Streamlit<br/>preço, intervalo, razões"]
+```
+
+### Features
 
 | Grupo | Features |
 |---|---|
-| Alojamento | Capacidade, quartos, camas, casas de banho (e se é partilhada), tipo de quarto, tipo de propriedade em 7 grupos, estadia mínima |
+| Alojamento | Capacidade, quartos, camas, casas de banho (e se é partilhada), tipo de quarto e de propriedade |
 | Comodidades | Número total e 15 variáveis binárias (ar condicionado, elevador, vista, piscina, estacionamento…) |
-| Localização | Freguesia, coordenadas, distância à Praça do Comércio |
+| Localização | Coordenadas e distância à Praça do Comércio |
 | Reputação | Número de reviews, avaliação geral, limpeza e localização |
-| Anfitrião | Número de anúncios, anos de atividade, superhost |
-| Cotação | Noites, proporção de noites de sexta e sábado, antecedência |
-| Vizinhança | Nível de preço dos 20 anúncios mais próximos, calculado *out-of-fold* |
+| Estadia | Noites, estadia mínima, proporção de noites de sexta e sábado, antecedência |
 
-**O risco do preço dos vizinhos.** Se a média incluir o próprio anúncio, a resposta entra nas features. Retirar só o próprio também não chega, porque cada anfitrião tende a dar preços parecidos aos seus anúncios. Por isso, cada valor é calculado sem nenhum anúncio do mesmo anfitrião.
+**Testadas e excluídas:** freguesia, dados do anfitrião e preço dos vizinhos. Nenhuma baixou o erro na validação.
 
-![Leakage no preço dos vizinhos](reports/figures/08_leakage_vizinhos.png)
+**O risco do preço dos vizinhos.** Se a média incluir o próprio anúncio, a resposta entra nas features: com 1 vizinho, a correlação com o próprio preço é de 0,98. Retirar só o próprio também não chega, porque cada anfitrião dá preços parecidos aos seus anúncios. Por isso foi calculado *out-of-fold* por anfitrião. Feito assim, não acrescentou nada às coordenadas. Detalhes em [02_features.ipynb](notebooks/02_features.ipynb).
 
-Detalhes em [02_features.ipynb](notebooks/02_features.ipynb).
+### Modelos
 
-## Validação
+- **Baselines:** preço mediano por freguesia e tipo de quarto, e Ridge sobre o logaritmo do preço.
+- **Modelo final:** três LightGBM sobre o logaritmo do preço, para os percentis 10, 50 e 90. O logaritmo mede erros relativos: 20 € pesam muito num quarto de 40 € e pouco numa casa de 400 €.
+- **Calibração conformal:** alarga o intervalo o necessário para cobrir 80 % dos anúncios que os modelos não viram.
 
-O mesmo modelo parece melhor ou pior consoante a forma como os dados são divididos:
+## 4. Validação espacial e aleatória
 
 | Validação | MAE | Erro mediano | R² (log) |
 |---|---|---|---|
@@ -85,33 +105,72 @@ O mesmo modelo parece melhor ou pior consoante a forma como os dados são dividi
 *LightGBM sem afinação, média de 5 repetições. Todos os modelos treinam com 3 771 anúncios, para a diferença vir da divisão e não do tamanho do treino.*
 
 - **Porquê células:** os preços de anúncios próximos são parecidos (autocorrelação espacial). Com uma divisão aleatória, o modelo é testado ao lado de anúncios que já viu. A semelhança é maior até cerca de 500 m e quase desaparece a partir de 1 km.
-- **Porquê anfitrião:** quem gere vários anúncios dá-lhes preços parecidos. Nestes dados, isto engana mais do que a proximidade.
-- **Conjunto de teste:** 2 814 anúncios, sem nenhuma célula nem anfitrião em comum com os 5 578 de desenvolvimento. Só é usado na avaliação final. Os outros 3 316 anúncios ficam de fora, porque os seus anfitriões também têm anúncios no teste.
-- **Limitações:** anúncios junto à fronteira entre duas células continuam próximos. E esta validação é mais exigente do que o uso normal, em que costuma haver anúncios conhecidos por perto.
+- **Porquê anfitrião:** quem gere vários anúncios dá-lhes preços parecidos.
+- **Conjunto de teste:** sem nenhuma célula nem anfitrião em comum com o desenvolvimento. Isto obriga a deixar 3 316 anúncios de fora da avaliação, porque os seus anfitriões também têm anúncios no teste.
 
 ![Validação](reports/figures/09_validacao.png)
 
-Para reproduzir: `uv run python -m lisbon_pricing.compare_splits`.
+## 5. Resultados
 
-## Como correr
+| Modelo | MAE | IC 95 % do MAE | Erro mediano | R² (log) |
+|---|---|---|---|---|
+| Mediana por freguesia e tipo | 62,5 € | 56,8–68,6 € | 26,4 % | 0,324 |
+| Ridge | 43,1 € | 39,1–47,7 € | 18,4 % | 0,693 |
+| **LightGBM** | **38,3 €** | **34,6–42,5 €** | **15,7 %** | **0,746** |
+
+- **Intervalos:** contêm 83,9 % dos preços reais no teste, para um objetivo de 80 %. São um pouco largos demais em média, mas curtos nos anúncios acima de 400 € (56 %).
+- **Maior erro:** nos extremos de preço. O modelo sobrestima os mais baratos (+21 % até 60 €) e subestima os mais caros.
+- **O que mais pesa:** a dimensão e o tipo de alojamento. Seguem-se as reviews, as condições da estadia e a localização.
+
+![SHAP](reports/figures/12_shap_global.png)
+
+Resultados por freguesia e tipo de quarto, e exemplos explicados, em [resultados.md](reports/resultados.md).
+
+## 6. Limitações
+
+- **Preço anunciado:** ninguém garante que alguém o pagou. O filtro das reviews reduz o problema, mas não o resolve.
+- **Um só snapshot:** o modelo não conhece a sazonalidade, e a estabilidade no tempo não foi testada. A maioria das cotações é para setembro e outubro.
+- **Reviews e preço influenciam-se mutuamente:** os anúncios baratos têm mais reservas e, por isso, mais reviews.
+- **Anúncios novos:** o modelo só aprendeu com anúncios que já têm reviews.
+- **Associação, não causa:** instalar ar condicionado não garante o efeito que o modelo lhe atribui.
+- **Freguesias com poucos anúncios** (Santa Clara, Carnide, Benfica): resultados pouco fiáveis.
+- **O que não se vê nos dados:** fotografias, decoração e estado do imóvel.
+
+## 7. Próximos passos
+
+- Sazonalidade, com o `calendar.csv` e vários snapshots, treinando no mais antigo e testando no mais recente.
+- Distância ao metro, a partir de dados abertos.
+- Outras cidades, para ver o que o modelo aprende de geral.
+
+## 8. Como correr
 
 Requer o [uv](https://docs.astral.sh/uv/), que instala a versão certa do Python e das bibliotecas.
 
+**Só a demo** (o modelo treinado está em `app_data/`):
+
 ```bash
-uv sync
-uv run python -m lisbon_pricing.prepare   # limpa os dados
-uv run pytest
 uv run streamlit run app.py
 ```
 
-## Estrutura
+**Tudo, a partir dos dados.** Descarrega `listings.csv.gz` e `neighbourhoods.geojson` para `data/raw/AAAA-MM-DD/`, com a data do snapshot, e corre por ordem:
 
-| Pasta | Conteúdo |
+```bash
+uv run python -m lisbon_pricing.prepare          # limpa os dados
+uv run python -m lisbon_pricing.compare_splits   # compara as validações
+uv run python -m lisbon_pricing.select_model     # escolhe features e parâmetros (cerca de 5 min)
+uv run python -m lisbon_pricing.train            # treina e calibra
+uv run python -m lisbon_pricing.evaluate         # avalia no teste
+uv run python -m lisbon_pricing.export_app       # exporta o modelo da demo
+uv run pytest
+```
+
+### Estrutura
+
+| Caminho | Conteúdo |
 |---|---|
-| `src/lisbon_pricing/` | Código do projeto |
-| `data/` | Dados em bruto e processados (fora do Git) |
-| `notebooks/` | Análise exploratória |
-| `models/` | Modelos treinados (fora do Git) |
-| `reports/` | Resultados e gráficos |
+| `src/lisbon_pricing/` | Código: ingestão, limpeza, features, divisões, modelos, avaliação e explicações |
+| `app.py`, `app_data/` | Demo em Streamlit e os ficheiros de que precisa |
+| `notebooks/` | Análise exploratória e features |
+| `reports/` | Resultados, tabelas e gráficos |
 | `tests/` | Testes |
-| `app.py` | Demo em Streamlit |
+| `data/`, `models/` | Dados e modelos intermédios (fora do Git) |
