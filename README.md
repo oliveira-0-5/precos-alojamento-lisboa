@@ -4,7 +4,7 @@ Modelo que estima o **preço por noite** de um alojamento no concelho de Lisboa 
 
 > Estimativa baseada em preços anunciados no Inside Airbnb. Não é aconselhamento comercial.
 
-**Estado:** em desenvolvimento (etapa 2 de 8 concluída: limpeza e análise exploratória).
+**Estado:** em desenvolvimento (etapa 3 de 8 concluída: features).
 
 ## Dados
 
@@ -52,6 +52,24 @@ data/raw/AAAA-MM-DD/neighbourhoods.geojson
 A análise completa está em [01_eda.ipynb](notebooks/01_eda.ipynb).
 
 ![Preço por freguesia](reports/figures/03_preco_freguesia.png)
+
+## Features
+
+| Grupo | Features |
+|---|---|
+| Alojamento | Capacidade, quartos, camas, casas de banho (e se é partilhada), tipo de quarto, tipo de propriedade em 7 grupos, estadia mínima |
+| Comodidades | Número total e 15 variáveis binárias (ar condicionado, elevador, vista, piscina, estacionamento…) |
+| Localização | Freguesia, coordenadas, distância à Praça do Comércio |
+| Reputação | Número de reviews, avaliação geral, limpeza e localização |
+| Anfitrião | Número de anúncios, anos de atividade, superhost |
+| Cotação | Noites, proporção de noites de sexta e sábado, antecedência |
+| Vizinhança | Nível de preço dos 20 anúncios mais próximos, calculado *out-of-fold* |
+
+**O risco do preço dos vizinhos.** Se a média incluir o próprio anúncio, a resposta entra nas features. Retirar só o próprio também não chega, porque cada anfitrião tende a dar preços parecidos aos seus anúncios. Por isso, cada valor é calculado sem nenhum anúncio do mesmo anfitrião.
+
+![Leakage no preço dos vizinhos](reports/figures/08_leakage_vizinhos.png)
+
+Detalhes em [02_features.ipynb](notebooks/02_features.ipynb).
 
 ## Como correr
 
