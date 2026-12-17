@@ -1,0 +1,4 @@
+,mae_eur,median_ape,r2_log,mae_ic_low,mae_ic_high
+Mediana por freguesia e tipo,62.4508,0.2636,0.3239,56.8361,68.6279
+Ridge,43.0643,0.1842,0.6928,39.0967,47.738
+LightGBM,38.2768,0.1571,0.7465,34.6288,42.4968

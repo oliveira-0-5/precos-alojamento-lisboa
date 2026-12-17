@@ -1,0 +1,5 @@
+room_type,n,preco_mediano,mae_eur,erro_mediano,desvio_mediano,cobertura
+casa inteira,2369,160.0,41.8433,0.1526,-0.0332,0.8468
+quarto de hotel,6,200.5,50.0026,0.2781,-0.2285,0.8333
+quarto partilhado,8,35.5,8.1905,0.1702,-0.1702,1.0
+quarto privado,431,68.5,19.0688,0.182,0.0523,0.7958
