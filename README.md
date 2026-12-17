@@ -2,6 +2,8 @@
 
 Modelo que estima o **preço por noite** de um alojamento no concelho de Lisboa a partir das suas características e localização. Dá um **intervalo de preço**, e não só um número, e **explica** os fatores que mais pesam.
 
+**Demo:** [precos-alojamento-lisboa.streamlit.app](https://precos-alojamento-lisboa.streamlit.app/)
+
 > Estimativa baseada em preços anunciados no Inside Airbnb. Não é aconselhamento comercial.
 
 ![Calculadora](reports/figures/14_demo.png)
