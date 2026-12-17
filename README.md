@@ -4,7 +4,7 @@ Modelo que estima o **preço por noite** de um alojamento no concelho de Lisboa 
 
 > Estimativa baseada em preços anunciados no Inside Airbnb. Não é aconselhamento comercial.
 
-**Estado:** em desenvolvimento (etapa 3 de 8 concluída: features).
+**Estado:** em desenvolvimento (etapa 4 de 8 concluída: validação).
 
 ## Dados
 
@@ -70,6 +70,28 @@ A análise completa está em [01_eda.ipynb](notebooks/01_eda.ipynb).
 ![Leakage no preço dos vizinhos](reports/figures/08_leakage_vizinhos.png)
 
 Detalhes em [02_features.ipynb](notebooks/02_features.ipynb).
+
+## Validação
+
+O mesmo modelo parece melhor ou pior consoante a forma como os dados são divididos:
+
+| Validação | MAE | Erro mediano | R² (log) |
+|---|---|---|---|
+| Aleatória | 33,7 € | 14,4 % | 0,817 |
+| Por células de 500 m | 35,7 € | 15,9 % | 0,778 |
+| Por anfitrião | 37,0 € | 16,5 % | 0,769 |
+| **Por células e anfitrião** (a usada) | **37,8 €** | **17,2 %** | **0,746** |
+
+*LightGBM sem afinação, média de 5 repetições. Todos os modelos treinam com 3 771 anúncios, para a diferença vir da divisão e não do tamanho do treino.*
+
+- **Porquê células:** os preços de anúncios próximos são parecidos (autocorrelação espacial). Com uma divisão aleatória, o modelo é testado ao lado de anúncios que já viu. A semelhança é maior até cerca de 500 m e quase desaparece a partir de 1 km.
+- **Porquê anfitrião:** quem gere vários anúncios dá-lhes preços parecidos. Nestes dados, isto engana mais do que a proximidade.
+- **Conjunto de teste:** 2 814 anúncios, sem nenhuma célula nem anfitrião em comum com os 5 578 de desenvolvimento. Só é usado na avaliação final. Os outros 3 316 anúncios ficam de fora, porque os seus anfitriões também têm anúncios no teste.
+- **Limitações:** anúncios junto à fronteira entre duas células continuam próximos. E esta validação é mais exigente do que o uso normal, em que costuma haver anúncios conhecidos por perto.
+
+![Validação](reports/figures/09_validacao.png)
+
+Para reproduzir: `uv run python -m lisbon_pricing.compare_splits`.
 
 ## Como correr
 

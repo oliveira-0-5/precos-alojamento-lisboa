@@ -1,0 +1,5 @@
+esquema,mae_eur,median_ape,r2_log,mae_dp,n_treino
+Aleatória,33.6643,0.1444,0.8169,0.1182,3771
+Por células,35.6877,0.1591,0.7776,0.1197,3771
+Por anfitrião,36.9591,0.1648,0.7694,0.1403,3771
+Por células e anfitrião,37.8,0.1717,0.746,0.0403,3771
