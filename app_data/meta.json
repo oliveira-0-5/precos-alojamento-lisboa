@@ -1,0 +1,186 @@
+{
+  "margin": 0.032921770386644233,
+  "listings": 11708,
+  "snapshot": "2026-09",
+  "typical": {
+    "amenity_count": 34.0,
+    "number_of_reviews": 72.0,
+    "number_of_reviews_ltm": 17.0,
+    "review_scores_rating": 4.75,
+    "review_scores_cleanliness": 4.79,
+    "review_scores_location": 4.8
+  },
+  "parishes": {
+    "Ajuda": {
+      "median_price": 124.0,
+      "listings": 181,
+      "latitude": 38.7046,
+      "longitude": -9.1984,
+      "location_score": 4.67
+    },
+    "Alcântara": {
+      "median_price": 126.0,
+      "listings": 201,
+      "latitude": 38.7042,
+      "longitude": -9.1813,
+      "location_score": 4.66
+    },
+    "Alvalade": {
+      "median_price": 118.0,
+      "listings": 136,
+      "latitude": 38.7512,
+      "longitude": -9.1418,
+      "location_score": 4.72
+    },
+    "Areeiro": {
+      "median_price": 92.0,
+      "listings": 212,
+      "latitude": 38.74,
+      "longitude": -9.1351,
+      "location_score": 4.79
+    },
+    "Arroios": {
+      "median_price": 122.0,
+      "listings": 1355,
+      "latitude": 38.7252,
+      "longitude": -9.1358,
+      "location_score": 4.64
+    },
+    "Avenidas Novas": {
+      "median_price": 119.0,
+      "listings": 454,
+      "latitude": 38.7352,
+      "longitude": -9.1493,
+      "location_score": 4.8
+    },
+    "Beato": {
+      "median_price": 106.0,
+      "listings": 105,
+      "latitude": 38.7342,
+      "longitude": -9.1164,
+      "location_score": 4.35
+    },
+    "Belém": {
+      "median_price": 132.0,
+      "listings": 196,
+      "latitude": 38.6979,
+      "longitude": -9.2037,
+      "location_score": 4.82
+    },
+    "Benfica": {
+      "median_price": 116.0,
+      "listings": 34,
+      "latitude": 38.7503,
+      "longitude": -9.2009,
+      "location_score": 4.63
+    },
+    "Campo de Ourique": {
+      "median_price": 138.0,
+      "listings": 280,
+      "latitude": 38.7188,
+      "longitude": -9.1639,
+      "location_score": 4.77
+    },
+    "Campolide": {
+      "median_price": 127.0,
+      "listings": 215,
+      "latitude": 38.7292,
+      "longitude": -9.165,
+      "location_score": 4.43
+    },
+    "Carnide": {
+      "median_price": 117.0,
+      "listings": 22,
+      "latitude": 38.76,
+      "longitude": -9.1887,
+      "location_score": 4.73
+    },
+    "Estrela": {
+      "median_price": 139.0,
+      "listings": 663,
+      "latitude": 38.7083,
+      "longitude": -9.1596,
+      "location_score": 4.76
+    },
+    "Lumiar": {
+      "median_price": 110.0,
+      "listings": 62,
+      "latitude": 38.7673,
+      "longitude": -9.1611,
+      "location_score": 4.72
+    },
+    "Marvila": {
+      "median_price": 131.0,
+      "listings": 57,
+      "latitude": 38.7482,
+      "longitude": -9.1062,
+      "location_score": 4.53
+    },
+    "Misericórdia": {
+      "median_price": 163.0,
+      "listings": 2017,
+      "latitude": 38.7108,
+      "longitude": -9.1468,
+      "location_score": 4.87
+    },
+    "Olivais": {
+      "median_price": 88.0,
+      "listings": 118,
+      "latitude": 38.767,
+      "longitude": -9.1172,
+      "location_score": 4.72
+    },
+    "Parque das Nações": {
+      "median_price": 151.0,
+      "listings": 200,
+      "latitude": 38.7685,
+      "longitude": -9.0975,
+      "location_score": 4.82
+    },
+    "Penha de França": {
+      "median_price": 115.0,
+      "listings": 393,
+      "latitude": 38.7282,
+      "longitude": -9.1294,
+      "location_score": 4.56
+    },
+    "Santa Clara": {
+      "median_price": 63.0,
+      "listings": 19,
+      "latitude": 38.7802,
+      "longitude": -9.1583,
+      "location_score": 4.33
+    },
+    "Santa Maria Maior": {
+      "median_price": 170.0,
+      "listings": 2798,
+      "latitude": 38.7122,
+      "longitude": -9.1347,
+      "location_score": 4.89
+    },
+    "Santo António": {
+      "median_price": 162.0,
+      "listings": 985,
+      "latitude": 38.7206,
+      "longitude": -9.1458,
+      "location_score": 4.86
+    },
+    "São Domingos de Benfica": {
+      "median_price": 136.0,
+      "listings": 81,
+      "latitude": 38.7473,
+      "longitude": -9.1763,
+      "location_score": 4.68
+    },
+    "São Vicente": {
+      "median_price": 138.0,
+      "listings": 924,
+      "latitude": 38.7177,
+      "longitude": -9.1279,
+      "location_score": 4.77
+    }
+  },
+  "test_mae": 38.2768,
+  "test_median_ape": 0.1571,
+  "test_coverage": 0.8394
+}

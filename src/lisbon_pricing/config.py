@@ -10,6 +10,8 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 MODELS_DIR = ROOT / "models"
 REPORTS_DIR = ROOT / "reports"
 FIGURES_DIR = REPORTS_DIR / "figures"
+# Everything the Streamlit app needs. Versioned, and without data of individual listings.
+APP_DATA_DIR = ROOT / "app_data"
 
 # Single seed for splits and models, so results can be reproduced.
 SEED = 42

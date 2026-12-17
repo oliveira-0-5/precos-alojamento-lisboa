@@ -691,22 +691,28 @@ wheels = [
 name = "lisbon-pricing"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["analysis", "dev"]
 dependencies = [
     { name = "folium" },
-    { name = "geopandas" },
     { name = "lightgbm" },
-    { name = "matplotlib" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
-    { name = "pyarrow" },
     { name = "scikit-learn", version = "1.9.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scikit-learn", version = "1.10.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "shap", version = "0.51.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "shap", version = "0.54.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "shapely" },
     { name = "streamlit" },
     { name = "streamlit-folium" },
 ]
 
 [package.dev-dependencies]
+analysis = [
+    { name = "geopandas" },
+    { name = "matplotlib" },
+    { name = "pyarrow" },
+    { name = "shap", version = "0.51.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "shap", version = "0.54.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
 dev = [
     { name = "ipykernel" },
     { name = "nbconvert" },
@@ -717,18 +723,22 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "folium", specifier = ">=1.0.0" },
-    { name = "geopandas", specifier = ">=1.2.1" },
     { name = "lightgbm", specifier = ">=4.7.0" },
-    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "numpy", specifier = ">=2.4.6" },
     { name = "pandas", specifier = ">=3.1.2" },
-    { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
-    { name = "shap", specifier = ">=0.51.0" },
+    { name = "shapely", specifier = ">=2.1" },
     { name = "streamlit", specifier = ">=1.68.0" },
     { name = "streamlit-folium", specifier = ">=0.28.1" },
 ]
 
 [package.metadata.requires-dev]
+analysis = [
+    { name = "geopandas", specifier = ">=1.2.1" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "pyarrow", specifier = ">=26.0.1" },
+    { name = "shap", specifier = ">=0.51.0" },
+]
 dev = [
     { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "nbconvert", specifier = ">=7.18.0" },

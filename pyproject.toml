@@ -6,24 +6,32 @@ readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "folium>=1.0.0",
-    "geopandas>=1.2.1",
     "lightgbm>=4.7.0",
-    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
     "pandas>=3.1.2",
-    "pyarrow>=26.0.1",
     "scikit-learn>=1.9.1",
-    "shap>=0.51.0",
+    "shapely>=2.1",
     "streamlit>=1.68.0",
     "streamlit-folium>=0.28.1",
 ]
 
 [dependency-groups]
+# Only needed to prepare data, train and evaluate. The app runs without them.
+analysis = [
+    "geopandas>=1.2.1",
+    "matplotlib>=3.11.2",
+    "pyarrow>=26.0.1",
+    "shap>=0.51.0",
+]
 dev = [
     "ipykernel>=7.4.0",
     "nbconvert>=7.18.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+
+[tool.uv]
+default-groups = ["analysis", "dev"]
 
 [build-system]
 requires = ["hatchling"]
