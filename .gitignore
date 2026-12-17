@@ -1,0 +1,32 @@
+# Data: raw snapshots contain personal data (host names, photos, profiles).
+# Processed data is rebuilt from them, so neither is versioned.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Trained models are rebuilt by the training script
+models/*
+!models/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets and local settings
+.env
+.streamlit/secrets.toml
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
